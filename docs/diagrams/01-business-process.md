@@ -18,10 +18,12 @@ flowchart LR
   TOOL --> LAT["/latency-test : fetch URL ที่ผู้ใช้กรอก, timeout 10 s, เก็บ 12 รันล่าสุดในแท็บ"]
   LAT --> TARGET["เว็บปลายทางที่ผู้ใช้ระบุ (cross-site: อ่าน status ไม่ได้)"]
   AGENT["MCP client"] --> MCP["POST /api/snippets/mcp : get_all, get_by_id, search"]
-  MCP --> CAT[("SNIPPETS ตัวอย่าง 3 รายการ ใน lib/snippets/catalog.ts")]
+  MCP --> CAT[("SNIPPETS ตัวอย่าง 15 รายการ ใน lib/snippets/catalog.ts")]
   MCP -->|"JSON เสีย 400, tool/method ไม่รู้จัก = JSON-RPC error, notification 202"| MCPERR["error หรือ 202"]
-  TOOL -->|"error ฝั่ง browser/server"| SENTRY["Sentry (errors only, scrub PII) ถ้ามี DSN"]
-  OWNER["owner push main + CI"] --> DEPLOY["Vercel deploy [ต้องยืนยัน: PRODUCT.md ว่า CLI, ไม่มี Git link]"]
+  TOOL -->|"error ฝั่ง browser/server"| SENTRY["Sentry ถ้ามี DSN: ตัด request/user/breadcrumbs/extra ก่อนส่ง (errors only; เป็นข้อยกเว้นของ "ไม่ส่งข้อมูลขึ้น server")"]
+  OWNER["owner push main"] --> CI["GitHub Actions CI (ไม่มีขั้น deploy)"]
+  OWNER -.->|"push ไม่ deploy (PRODUCT.md: ไม่มี Git link) [ต้องยืนยัน สถานะปัจจุบัน]"| NOGIT["ไม่มี deploy อัตโนมัติ"]
+  CLI["owner/coordinator สั่ง Vercel CLI deploy แยกต่างหาก"] --> PROD["production devtools.bookchaowalit.com"]
 ```
 
 Sources: `app/page.tsx`, `lib/tools.ts`, `app/(tools)/*/page.tsx`, `lib/redirects.ts`, `next.config.ts`, `lib/latency-test/latency.ts`, `lib/clipboard-manager/storage.ts`, `app/api/snippets/mcp/route.ts`, `lib/snippets/mcp.ts`, `lib/sentry.ts`, `PRODUCT.md`, `WORKBENCH.md`
@@ -32,7 +34,8 @@ Sources: `app/page.tsx`, `lib/tools.ts`, `app/(tools)/*/page.tsx`, `lib/redirect
 
 ```mermaid
 flowchart LR
-  OWNER["owner push main + CI"] --> DEPLOY["Vercel Git deploy จาก repo นี้ (push = deploy)"]
+  OWNER["owner push main"] --> CI2["CI (แยกเส้นทาง)"]
+  OWNER --> DEPLOY["Vercel Git deploy จาก repo นี้ (push = deploy)"]
   DEPLOY --> SITE["devtools.bookchaowalit.com รุ่นล่าสุด"]
 ```
 
