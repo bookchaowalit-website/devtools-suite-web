@@ -20,7 +20,7 @@ flowchart LR
   AGENT["MCP client"] --> MCP["POST /api/snippets/mcp : get_all, get_by_id, search"]
   MCP --> CAT[("SNIPPETS ตัวอย่าง 15 รายการ ใน lib/snippets/catalog.ts")]
   MCP -->|"JSON เสีย 400, tool/method ไม่รู้จัก = JSON-RPC error, notification 202"| MCPERR["error หรือ 202"]
-  TOOL -->|"error ฝั่ง browser/server"| SENTRY["Sentry ถ้ามี DSN: ตัด request/user/breadcrumbs/extra ก่อนส่ง (errors only; เป็นข้อยกเว้นของ "ไม่ส่งข้อมูลขึ้น server")"]
+  TOOL -->|"error ฝั่ง browser/server"| SENTRY["Sentry ถ้ามี DSN: ตัด request/user/breadcrumbs/extra ก่อนส่ง (errors only; เป็นข้อยกเว้นของ #quot;ไม่ส่งข้อมูลขึ้น server#quot;)"]
   OWNER["owner push main"] --> CI["GitHub Actions CI (ไม่มีขั้น deploy)"]
   OWNER -.->|"push ไม่ deploy (PRODUCT.md: ไม่มี Git link) [ต้องยืนยัน สถานะปัจจุบัน]"| NOGIT["ไม่มี deploy อัตโนมัติ"]
   CLI["owner/coordinator สั่ง Vercel CLI deploy แยกต่างหาก"] --> PROD["production devtools.bookchaowalit.com"]
