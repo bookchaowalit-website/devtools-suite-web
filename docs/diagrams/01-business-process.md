@@ -1,0 +1,49 @@
+# 01 — Business process (As-Is / To-Be)
+
+devtools-suite-web (Devtools Workbench) คือเว็บเดียวที่รวมเครื่องมือสำหรับนักพัฒนา 17 ตัว (base64, cron, regex, diffchecker ฯลฯ) ทำงานในเบราว์เซอร์ทั้งหมด ผู้ใช้คือ developer และผู้เยี่ยมชม portfolio โดยมี route `/api/snippets/mcp` แบบ read-only ให้ agent อ่านตัวอย่าง snippet
+
+Last reviewed: 2026-11-28 · commit `6c8e1bf`
+
+## As-Is (จากโค้ดวันนี้)
+
+```mermaid
+flowchart LR
+  OLD["โดเมนย่อยเดิม 17 โดเมน (base64.*, cron.* ...)"] -->|"host match, 308"| TOOL
+  VISITOR["ผู้เยี่ยมชม"] --> HOME["/ : catalogue 17 เครื่องมือ (lib/tools.ts)"]
+  HOME --> TOOL["/slug : หน้าเครื่องมือบน Workbench shell"]
+  TOOL --> LOGIC["lib/slug/* ประมวลผลในเบราว์เซอร์ (ไม่ส่งข้อมูลขึ้น server)"]
+  LOGIC -->|"input ผิด: แสดง error ในหน้า"| ERRS["ข้อความ error ในหน้าเครื่องมือ"]
+  TOOL --> CLIP["/clipboard-manager : เก็บ snippet ใน localStorage"]
+  CLIP -->|"storage เต็ม/ถูกปฏิเสธ"| MEM["ทำงานต่อในหน่วยความจำ ไม่บันทึก"]
+  TOOL --> LAT["/latency-test : fetch URL ที่ผู้ใช้กรอก, timeout 10 s, เก็บ 12 รันล่าสุดในแท็บ"]
+  LAT --> TARGET["เว็บปลายทางที่ผู้ใช้ระบุ (cross-site: อ่าน status ไม่ได้)"]
+  AGENT["MCP client"] --> MCP["POST /api/snippets/mcp : get_all, get_by_id, search"]
+  MCP --> CAT[("SNIPPETS ตัวอย่าง 3 รายการ ใน lib/snippets/catalog.ts")]
+  MCP -->|"JSON เสีย 400, tool/method ไม่รู้จัก = JSON-RPC error, notification 202"| MCPERR["error หรือ 202"]
+  TOOL -->|"error ฝั่ง browser/server"| SENTRY["Sentry (errors only, scrub PII) ถ้ามี DSN"]
+  OWNER["owner push main + CI"] --> DEPLOY["Vercel deploy [ต้องยืนยัน: PRODUCT.md ว่า CLI, ไม่มี Git link]"]
+```
+
+Sources: `app/page.tsx`, `lib/tools.ts`, `app/(tools)/*/page.tsx`, `lib/redirects.ts`, `next.config.ts`, `lib/latency-test/latency.ts`, `lib/clipboard-manager/storage.ts`, `app/api/snippets/mcp/route.ts`, `lib/snippets/mcp.ts`, `lib/sentry.ts`, `PRODUCT.md`, `WORKBENCH.md`
+
+หมายเหตุจากโค้ด: ไม่มีบัญชี ไม่มี database ไม่มี analytics มีเพียง clipboard manager ที่เขียน `localStorage`; redirect โดเมนย่อยตั้งใน `next.config.ts` แต่การผูกโดเมนกับโปรเจกต์ Vercel ตรวจจากโค้ดไม่ได้ [ต้องยืนยัน]
+
+## To-Be (`PRODUCT.md` §Live URL and deploy state)
+
+```mermaid
+flowchart LR
+  OWNER["owner push main + CI"] --> DEPLOY["Vercel Git deploy จาก repo นี้ (push = deploy)"]
+  DEPLOY --> SITE["devtools.bookchaowalit.com รุ่นล่าสุด"]
+```
+
+Sources: `PRODUCT.md` (owner action D9: connect Vercel Git to this repository)
+
+## Gap
+
+| ID | As-Is → To-Be | Status | Owner | Evidence |
+|---|---|---|---|---|
+| G1 | Vercel project ไม่มี Git link, deploy ด้วย CLI (ณ 2026-10-23) → เชื่อม Vercel Git กับ repo นี้ | decide | owner | `PRODUCT.md` §Live URL and deploy state (owner action D9) [ต้องยืนยัน: สถานะปัจจุบัน] |
+
+## Open questions
+
+- Vercel project `devtools-suite-web` มี Git link แล้วหรือยัง และโดเมนย่อยเดิมทั้ง 17 ผูกกับโปรเจกต์นี้ครบหรือไม่
