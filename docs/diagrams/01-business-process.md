@@ -22,8 +22,8 @@ flowchart LR
   MCP -->|"JSON เสีย 400, tool/method ไม่รู้จัก = JSON-RPC error, notification 202"| MCPERR["error หรือ 202"]
   TOOL -->|"error ฝั่ง browser/server"| SENTRY["Sentry ถ้ามี DSN: ตัด request/user/breadcrumbs/extra ก่อนส่ง (errors only; เป็นข้อยกเว้นของ #quot;ไม่ส่งข้อมูลขึ้น server#quot;)"]
   OWNER["owner push main"] --> CI["GitHub Actions CI (ไม่มีขั้น deploy)"]
-  OWNER -.->|"push ไม่ deploy (PRODUCT.md: ไม่มี Git link) [ต้องยืนยัน สถานะปัจจุบัน]"| NOGIT["ไม่มี deploy อัตโนมัติ"]
-  CLI["owner/coordinator สั่ง Vercel CLI deploy แยกต่างหาก"] --> PROD["production devtools.bookchaowalit.com"]
+  OWNER -.->|"แยกจาก CI (Vercel Git ไม่ผ่าน CI)"| VGIT["Vercel Git link deploy push ไป main (ตรวจ 2026-11-28): production = main HEAD dab0358"]
+  VGIT --> PROD["production devtools.bookchaowalit.com"]
 ```
 
 Sources: `app/page.tsx`, `lib/tools.ts`, `app/(tools)/*/page.tsx`, `lib/redirects.ts`, `next.config.ts`, `lib/latency-test/latency.ts`, `lib/clipboard-manager/storage.ts`, `app/api/snippets/mcp/route.ts`, `lib/snippets/mcp.ts`, `lib/sentry.ts`, `PRODUCT.md`, `WORKBENCH.md`
@@ -45,8 +45,8 @@ Sources: `PRODUCT.md` (owner action D9: connect Vercel Git to this repository)
 
 | ID | As-Is → To-Be | Status | Owner | Evidence |
 |---|---|---|---|---|
-| G1 | Vercel project ไม่มี Git link, deploy ด้วย CLI (ณ 2026-10-23) → เชื่อม Vercel Git กับ repo นี้ | decide | owner | `PRODUCT.md` §Live URL and deploy state (owner action D9) [ต้องยืนยัน: สถานะปัจจุบัน] |
+| G1 | Vercel project ไม่มี Git link, deploy ด้วย CLI (ณ 2026-10-23) → เชื่อม Vercel Git กับ repo นี้ | done | owner | `PRODUCT.md` §Live URL and deploy state (owner action D9); Vercel API 2026-11-28: project `devtools-suite-web` Git link → `bookchaowalit-website/devtools-suite-web`, production branch `main` |
 
 ## Open questions
 
-- Vercel project `devtools-suite-web` มี Git link แล้วหรือยัง และโดเมนย่อยเดิมทั้ง 17 ผูกกับโปรเจกต์นี้ครบหรือไม่
+- โดเมนย่อยเดิมทั้ง 17 ผูกกับโปรเจกต์ Vercel `devtools-suite-web` ครบหรือไม่ (Git link ตรวจแล้ว 2026-11-28 ดู G1)
