@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { SITE_URL } from "@/lib/site";
@@ -40,5 +40,13 @@ describe("social card", () => {
     expect(isShareableOrigin("https://127.0.0.1")).toBe(false);
     expect(OG_IMAGE).toMatchObject({ url: "/og.png", width: 1200, height: 630 });
     expect(SOCIAL_CARD.twitter).toEqual({ card: "summary_large_image", images: ["/og.png"] });
+  });
+});
+
+describe("root layout metadata", () => {
+  it("leaves twitter title and description to each page, so tool cards keep their own text", async () => {
+    vi.doMock("next/font/google", () => ({ Inter: () => ({ variable: "--font-wb" }) }));
+    const { metadata } = await import("../app/layout");
+    expect(metadata.twitter).toEqual({ card: "summary_large_image", images: ["/og.png"] });
   });
 });

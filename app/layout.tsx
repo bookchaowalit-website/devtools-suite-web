@@ -25,7 +25,8 @@ export const metadata: Metadata = {
     url: "/",
     ...SOCIAL_CARD.openGraph,
   },
-  twitter: { title: `${SUITE_NAME} - browser developer tools`, description: SUITE_DESCRIPTION, ...SOCIAL_CARD.twitter },
+  // Card type and image only: a twitter title/description here would override every tool page's own text.
+  twitter: { ...SOCIAL_CARD.twitter },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, colorScheme: "light dark" };
