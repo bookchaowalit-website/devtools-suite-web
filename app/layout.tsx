@@ -4,7 +4,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import "./workbench.css";
 import { SuiteHomeLink } from "@/components/suite-home-link";
-import { SITE_URL, SUITE_NAME } from "@/lib/site";
+import { SITE_URL, SOCIAL_CARD, SUITE_NAME } from "@/lib/site";
 import { TOOLS } from "@/lib/tools";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-wb", display: "swap" });
@@ -23,7 +23,9 @@ export const metadata: Metadata = {
     title: `${SUITE_NAME} - browser developer tools`,
     description: SUITE_DESCRIPTION,
     url: "/",
+    ...SOCIAL_CARD.openGraph,
   },
+  twitter: { title: `${SUITE_NAME} - browser developer tools`, description: SUITE_DESCRIPTION, ...SOCIAL_CARD.twitter },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, colorScheme: "light dark" };
