@@ -13,10 +13,11 @@ const pages = Object.fromEntries(Object.entries(allPages).filter(([path]) => pat
 const pageFor = (slug: string) => pages[`../app/(tools)/${slug}/page.tsx`]?.default;
 
 describe("catalog page", () => {
-  it("links every tool with its route and the nothing-is-uploaded notice", () => {
+  it("links every tool with its route and an accurate privacy notice", () => {
     const html = renderToString(<Catalog />);
     expect(html).toMatch(new RegExp(`${TOOLS.length}(<!-- -->)? developer tools in one place.`));
-    expect(html).toContain("nothing you type is uploaded");
+    expect(html).toContain("only the network checks contact the address you enter");
+    expect(html).not.toContain("nothing you type is uploaded");
     for (const tool of TOOLS) {
       expect(html).toContain(tool.name);
       expect(html).toContain(`href="${toolPath(tool)}"`);

@@ -9,7 +9,7 @@ import { TOOLS } from "@/lib/tools";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-wb", display: "swap" });
 
-const SUITE_DESCRIPTION = `${TOOLS.length} developer tools in one place. Everything runs in your browser; nothing you type is uploaded.`;
+const SUITE_DESCRIPTION = `${TOOLS.length} developer tools in one place. They run in your browser; only the network checks contact the address you enter.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

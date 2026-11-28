@@ -8,7 +8,7 @@ export default function Catalog() {
     <div className="catalog">
       <h1>Developer tools that run in your browser</h1>
       <p className="catalog-lede">
-        {TOOLS.length} developer tools in one place, grouped by job; nothing you type is uploaded.
+        {TOOLS.length} developer tools in one place, grouped by job. They run in your browser; only the network checks contact the address you enter.
       </p>
       <ToolCatalog tools={ENTRIES} />
     </div>
