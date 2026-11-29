@@ -51,10 +51,9 @@ Front-end and server errors go to Sentry (errors only, personal data stripped) w
 
 - Live: https://devtools.bookchaowalit.com (HTTP 200 on 2026-10-23); e.g. https://base64.bookchaowalit.com answers
   308 → `/base64`.
-- The Vercel project `devtools-suite-web` has no Git link, so a push to `main` does not deploy. The last production
-  deploy is the CVE patch (2026-10-23 12:27, CLI, commit 90df71b). Later commits (Vitest, Sentry, docs) stay
-  undeployed until the coordinator's next deploy (Vercel's daily deploy quota was used up on 2026-10-23) or the owner
-  connects Vercel Git to `bookchaowalit-website/devtools-suite-web` (owner action D9).
+- The Vercel project `devtools-suite-web` is Git-linked to this repository with production branch `main`, so a push to
+  `main` deploys (verified 2026-11-28 via the Vercel API). On that date production was main HEAD dab0358, deployed via
+  Vercel Git. CI and the Vercel deploy run separately.
 - `NEXT_PUBLIC_SENTRY_DSN` is set on the Vercel project (Sentry project `devtools-suite-web`, org `personal-yu0`); it
   takes effect on the next deploy.
 
