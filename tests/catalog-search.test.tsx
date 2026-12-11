@@ -47,7 +47,7 @@ describe("filterTools", () => {
 });
 
 describe("ToolCatalog", () => {
-  it("renders a labelled search field and every card on the server", () => {
+  it("renders a labelled search field and every row on the server", () => {
     const html = renderToString(<ToolCatalog tools={ENTRIES} />);
     expect(html).toContain('<label for="tool-search">Search tools</label>');
     expect(html).toMatch(/id="tool-search"[^>]*type="search"/);
@@ -55,7 +55,7 @@ describe("ToolCatalog", () => {
     for (const tool of ENTRIES) expect(html).toContain(`href="${tool.path}"`);
   });
 
-  it("filters the cards and shows the count of matches", () => {
+  it("filters the rows and shows the count of matches", () => {
     const html = renderToString(<ToolCatalog tools={ENTRIES} initialQuery="cron" />);
     expect(html).toContain('href="/cron"');
     expect(html).not.toContain('href="/base64"');
@@ -65,6 +65,7 @@ describe("ToolCatalog", () => {
   it("shows an empty state with a Clear search button when nothing matches", () => {
     const html = renderToString(<ToolCatalog tools={ENTRIES} initialQuery="zzz" />);
     expect(html).not.toContain("catalog-grid");
+    expect(html).not.toContain("catalog-jump");
     expect(html).toContain("No tool matches “<!-- -->zzz<!-- -->”");
     expect(html).toContain(">Clear search</button>");
   });
@@ -90,11 +91,12 @@ describe("home page grouping", () => {
     expect(renderToString(<Catalog />)).toMatch(/^<main id="main" tabindex="-1" class="catalog">/);
   });
 
-  it("lists the 17 cards under job headings, every tool in exactly one known group", () => {
+  it("lists the 17 rows under job headings, every tool in exactly one known group", () => {
     const html = renderToString(<ToolCatalog tools={ENTRIES} />);
     for (const group of TOOL_GROUPS) expect(html).toContain(`id="group-${group.id}"`);
     expect(html).not.toContain('id="group-other"');
     for (const tool of TOOLS) expect(TOOL_GROUPS.some((group) => group.id === tool.group), tool.slug).toBe(true);
+    expect(html.match(/class="catalog-row"/g)?.length).toBe(TOOLS.length);
     expect(html.match(/<h3>/g)?.length).toBe(TOOLS.length);
   });
 
@@ -104,10 +106,52 @@ describe("home page grouping", () => {
     expect(html).not.toContain('id="group-encode"');
   });
 
-  it("the card path is muted, not link blue, and the h1 is not the brand name again", () => {
+  it("the row path is muted, not link blue, and the h1 is not the brand name again", () => {
     const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
-    expect(css).toMatch(/\.catalog-card code \{[^}]*color: var\(--wb-muted\)/);
+    expect(css).toMatch(/\.catalog-row code \{[^}]*color: var\(--wb-muted\)/);
     const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
     expect(page).toContain("<h1>Developer tools that run in your browser</h1>");
+  });
+});
+
+describe("home page: JSON Converter on the first screen", () => {
+  it("renders the working JSON Converter above the catalog, with a link to its full page", () => {
+    const html = renderToString(<Catalog />);
+    expect(html).toContain('<h2 id="quick-json">JSON Converter</h2>');
+    expect(html).toContain('id="json-input"');
+    expect(html).toContain('id="json-output"');
+    expect(html).toMatch(/<a [^>]*href="\/jsonconverter"[^>]*>Open full page<\/a>/);
+    // Source order is the tab order: heading, tool, then the search and jump nav, then the rows.
+    expect(html.indexOf('id="json-input"')).toBeLessThan(html.indexOf('id="tool-search"'));
+    expect(html.indexOf('id="tool-search"')).toBeLessThan(html.indexOf('aria-label="Jump to a category"'));
+    expect(html.indexOf('aria-label="Jump to a category"')).toBeLessThan(html.indexOf('id="group-encode"'));
+  });
+
+  it("the home tool and the full page share one component, so the same formatting runs on both", () => {
+    const page = readFileSync(new URL("../app/(tools)/jsonconverter/page.tsx", import.meta.url), "utf8");
+    const home = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8");
+    expect(page).toContain("<JsonConverterWorkspace />");
+    expect(home).toContain("<JsonConverterWorkspace />");
+    expect(page).not.toContain("transformDocument");
+  });
+});
+
+describe("jump nav and job colours", () => {
+  it("links each shown section by anchor, and only the sections a search keeps", () => {
+    const html = renderToString(<ToolCatalog tools={ENTRIES} />);
+    for (const group of TOOL_GROUPS) expect(html).toContain(`href="#group-${group.id}"`);
+    const narrowed = renderToString(<ToolCatalog tools={ENTRIES} initialQuery="cron" />);
+    expect(narrowed).toContain('href="#group-time"');
+    expect(narrowed).not.toContain('href="#group-encode"');
+  });
+
+  it("gives every section a colour tone and a dot, and the tones are defined in both themes", () => {
+    const html = renderToString(<ToolCatalog tools={ENTRIES} />);
+    for (const group of TOOL_GROUPS) expect(html).toContain(`data-group="${group.id}"`);
+    const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+    for (const group of TOOL_GROUPS) {
+      expect(css, group.id).toMatch(new RegExp(`\\.catalog-group\\[data-group="${group.id}"\\] \\{ --tone: #`));
+    }
+    expect(css).toMatch(/@media \(prefers-color-scheme: dark\) \{\s*\.catalog-group\[data-group="encode"\] \{ --tone: #/);
   });
 });
