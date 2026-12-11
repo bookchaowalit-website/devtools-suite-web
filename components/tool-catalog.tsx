@@ -7,13 +7,15 @@ import { filterTools, TOOL_GROUPS, type ToolGroup } from "@/lib/tools";
 export type CatalogEntry = { slug: string; name: string; description: string; keywords?: string; path: string; group?: ToolGroup };
 
 /**
- * The home page's tool grid with a search field. The full list renders on the server; the filter runs in the browser.
- * Cards sit under job headings (Encode and convert, Text and code, …); a search shows only the sections with matches.
+ * The home page's tool list: a search field, a jump nav to each job heading, then compact rows.
+ * The full list renders on the server; the filter runs in the browser. A search shows only the sections with matches,
+ * and the jump nav lists only those sections too, so no anchor points at nothing.
  */
 export function ToolCatalog({ tools, initialQuery = "" }: { tools: readonly CatalogEntry[]; initialQuery?: string }) {
   const [query, setQuery] = useState(initialQuery);
   const visible = filterTools(tools, query);
   const trimmed = query.trim();
+  const shown = visible.length ? sections(visible) : [];
 
   return (
     <>
@@ -25,24 +27,35 @@ export function ToolCatalog({ tools, initialQuery = "" }: { tools: readonly Cata
         </p>
       </div>
       {visible.length ? (
-        <div className="catalog-groups">
-          {sections(visible).map((section) => (
-            <section key={section.id} className="catalog-group" aria-labelledby={`group-${section.id}`}>
-              <h2 id={`group-${section.id}`} className="catalog-group-title">{section.name} <span>{section.tools.length}</span></h2>
-              <ul className="catalog-grid">
-                {section.tools.map((tool) => (
-                  <li key={tool.slug}>
-                    <Link href={tool.path} className="catalog-card">
-                      <h3>{tool.name}</h3>
-                      <p>{tool.description}</p>
-                      <code>{tool.path}</code>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
+        <>
+          <nav className="catalog-jump" aria-label="Jump to a category">
+            <ul>
+              {shown.map((section) => (
+                <li key={section.id}>
+                  <a href={`#group-${section.id}`}>{section.name} <span>{section.tools.length}</span></a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="catalog-groups">
+            {shown.map((section) => (
+              <section key={section.id} className="catalog-group" data-group={section.id} aria-labelledby={`group-${section.id}`}>
+                <h2 id={`group-${section.id}`} className="catalog-group-title"><i className="catalog-dot" aria-hidden="true" />{section.name} <span>{section.tools.length}</span></h2>
+                <ul className="catalog-grid">
+                  {section.tools.map((tool) => (
+                    <li key={tool.slug}>
+                      <Link href={tool.path} className="catalog-row">
+                        <h3>{tool.name}</h3>
+                        <p>{tool.description}</p>
+                        <code>{tool.path}</code>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        </>
       ) : (
         <div className="catalog-empty">
           <p>No tool matches “{trimmed}”. Try another word, such as JSON, color or date.</p>
