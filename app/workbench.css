@@ -92,12 +92,9 @@
 .wb-panes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .wb-pane { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--wb-line); border-radius: var(--wb-radius); background: var(--wb-surface); box-shadow: var(--wb-shadow); overflow: hidden; }
 .wb-pane[data-invalid="true"] { border-color: var(--wb-danger); }
-/* The textarea drops its own outline, so the pane carries the 3px ring, also when the input is invalid. */
-.wb-pane:has(textarea:focus-visible) { outline: 3px solid var(--wb-focus); outline-offset: 2px; }
 .wb-pane-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 4px 8px 4px 16px; border-bottom: 1px solid var(--wb-line); }
 .wb-pane-head label, .wb-pane-head h2 { margin: 0; font-size: 15px; font-weight: 600; }
 .wb-pane textarea { flex: 1; width: 100%; min-height: 220px; margin: 0; padding: 16px; border: 0; background: transparent; font-family: var(--wb-mono); font-size: 15px; line-height: 1.6; resize: vertical; overflow-wrap: anywhere; }
-.wb-pane textarea:focus-visible { outline: none; }
 .wb-pane textarea::placeholder, :where(.wb) input::placeholder, :where(.wb) textarea::placeholder { color: var(--wb-muted); opacity: 1; }
 .wb-pane-meta { margin: 0; padding: 10px 16px; border-top: 1px solid var(--wb-line); color: var(--wb-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .wb-error { display: flex; gap: 8px; margin: 0; padding: 10px 16px; border-top: 1px solid var(--wb-line); color: var(--wb-danger); font-size: 14px; line-height: 1.5; }
@@ -145,7 +142,7 @@
 .wb-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0 0 16px; padding: 0; border: 0; }
 .wb-options legend { margin-bottom: 8px; font-size: 15px; font-weight: 600; }
 .wb-option { position: relative; display: flex; flex-direction: column; justify-content: center; min-height: 56px; padding: 8px 16px; border: 1px solid var(--wb-field-line); border-radius: 14px; background: var(--wb-surface); cursor: pointer; }
-.wb-option input { position: absolute; opacity: 0; pointer-events: none; }
+.wb-option input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; appearance: none; background: none; border: 0; }
 .wb-option strong { font-size: 15px; font-weight: 600; }
 .wb-option span { color: var(--wb-muted); font-size: 13px; }
 .wb-option:has(input:checked) { border-color: var(--wb-accent); box-shadow: inset 0 0 0 1px var(--wb-accent); }
@@ -199,7 +196,7 @@
 .wb-color { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; }
 .wb-swatch { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 280px; padding: 16px; border: 1px solid var(--wb-line); border-radius: var(--wb-radius); box-shadow: var(--wb-shadow); }
 .wb-swatch-pick { position: absolute; top: 12px; right: 12px; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 980px; background: rgb(255 255 255 / 92%); color: #1d1d1f; font-size: 15px; font-weight: 600; cursor: pointer; }
-.wb-swatch-pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.wb-swatch-pick input { position: absolute; inset: 0; width: 100%; height: 100%; clip-path: inset(50%); cursor: pointer; }
 .wb-swatch-pick:has(input:focus-visible) { outline: 3px solid var(--wb-focus); outline-offset: 2px; }
 .wb-swatch-value { align-self: flex-start; padding: 6px 12px; border-radius: 10px; background: rgb(255 255 255 / 92%); color: #1d1d1f; font-family: var(--wb-mono); font-size: 17px; font-weight: 600; }
 .wb-field code { overflow-wrap: anywhere; font-family: var(--wb-mono); font-size: 17px; }
@@ -274,7 +271,7 @@
 .wb-prose h3 { margin: 24px 0 8px; font-size: 19px; }
 .wb-prose p { margin: 10px 0; }
 .wb-prose ul, .wb-prose ol { margin: 10px 0; padding-left: 24px; }
-.wb-prose a { color: var(--wb-accent); text-underline-offset: 3px; }
+.wb-prose a { display: inline-flex; align-items: center; min-height: 24px; color: var(--wb-accent); text-underline-offset: 3px; }
 .wb-prose code { padding: 2px 6px; border-radius: 6px; background: var(--wb-track); font-family: var(--wb-mono); font-size: .88em; }
 .wb-prose pre { margin: 16px 0; padding: 14px 16px; border-radius: 12px; background: var(--wb-bg); border: 1px solid var(--wb-line); overflow: auto; }
 .wb-prose pre code { padding: 0; background: none; font-size: 14px; }

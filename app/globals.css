@@ -60,3 +60,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 
 /* Design floor: no text under 12px (interface-coverage wave 3). small inherits a relative size. */
 small { font-size: max(12px, .85em); }
+
+/* The way back on the not-found page is a 44px touch target. */
+.wb-back { display: inline-flex; align-items: center; min-height: 44px; }
