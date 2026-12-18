@@ -1,13 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { Inter } from "next/font/google";
+import { Archivo, Space_Mono } from "next/font/google";
 import "./globals.css";
 import "./workbench.css";
+import "./identity.css";
 import { SuiteHomeLink } from "@/components/suite-home-link";
 import { SITE_URL, SOCIAL_CARD, SUITE_NAME } from "@/lib/site";
 import { TOOLS } from "@/lib/tools";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-wb", display: "swap" });
+// Workshop toolbox identity (see DESIGN.md): Archivo, with its width axis for stencil-like headings, and Space Mono for labels.
+const archivo = Archivo({ subsets: ["latin"], variable: "--font-wb", display: "swap", axes: ["wdth"] });
+const spaceMono = Space_Mono({ subsets: ["latin"], variable: "--font-wb-mono", display: "swap", weight: ["400", "700"] });
 
 const SUITE_DESCRIPTION = `${TOOLS.length} developer tools in one place. They run in your browser; only the network checks contact the address you enter.`;
 
@@ -33,7 +36,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, colo
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={`${archivo.variable} ${spaceMono.variable}`}>
       <body>
         <a className="skip-link" href="#main">Skip to content</a>
         <header className="suite-header">
