@@ -19,10 +19,10 @@
 | safety yellow (main button, open tab) | #ffcc00 | #ffcc00 | dark text on it 11.7 / 11.8 |
 | success / danger text | #15692e / #b3191f | #30d158 / #ff6961 | 5.5 / 5.5 on page (light); 7.7 / 5.5 on surface (dark) |
 | control edges `--wb-field-line` | #6b7480 | #6f7a87 | 3.8 / 4.1 on page, 4.5 / 3.6 on surface (UI needs 3:1) |
-| focus ring | #16191d | #ffd23f | 14.2 / 12.3 on page; yellow 11.5 on the bar |
+| focus ring | #16191d | #ffd23f | 14.2 / 12.3 on page; yellow 11.5 on the bar; page colour on the Undo toast, 14.2 / 15.7 |
 | suite bar | #1b1f24, white brand, yellow links | same | 16.6 and 11.5 |
 
-- **Signature:** tool tabs (every segmented control) are drawer labels: mono uppercase plates in a steel rail, the open
+- **Signature:** tool tabs (every segmented control) are drawer labels: mono plates in a steel rail (labels keep their own case: Hash Generator has both `hex` and `HEX`), the open
   one safety yellow. On the home page every tool is a drawer front: a coloured job stripe on the left (the existing
   per-job tones), the tool name on a label plate, the path, and a handle at the bottom. The suite bar carries a
   black-and-yellow hazard stripe.

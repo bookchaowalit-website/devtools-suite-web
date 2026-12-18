@@ -69,7 +69,7 @@ html, body, .wb { background-color: var(--wb-bg); background-image: var(--wb-gra
 
 /* Signature 1: tool tabs (segmented controls) are drawer labels: label plates in a steel rail, the open one is safety yellow. */
 .wb-segmented { gap: 4px; padding: 4px; border: 2px solid var(--wb-field-line); border-radius: 6px; background: var(--wb-track); }
-.wb-segmented button { border-radius: 3px; font-family: var(--wb-mono); font-size: 14px; letter-spacing: .02em; text-transform: uppercase; }
+.wb-segmented button { border-radius: 3px; font-family: var(--wb-mono); font-size: 14px; letter-spacing: .02em; }
 .wb-segmented button:not([aria-pressed="true"]):not(:disabled):hover { background: var(--wb-surface); }
 .wb-segmented button[aria-pressed="true"] { background: var(--wb-thumb); color: #16191d; font-weight: 700; box-shadow: inset 0 0 0 1px var(--wb-seg-line), inset 0 -3px 0 rgb(0 0 0 / 20%); }
 
@@ -81,14 +81,19 @@ html, body, .wb { background-color: var(--wb-bg); background-image: var(--wb-gra
 .catalog-row h3 { align-self: flex-start; padding: 2px 10px; border: 1px solid var(--wb-field-line); border-radius: 2px; background: var(--wb-bg); font-family: var(--wb-mono); font-size: 15px; font-weight: 700; letter-spacing: .01em; box-shadow: inset 0 0 0 2px var(--wb-surface); }
 .catalog-row::after { content: ""; position: absolute; left: 50%; bottom: 9px; width: 56px; height: 6px; margin-left: -28px; border-radius: 3px; background: var(--wb-field-line); pointer-events: none; }
 .catalog-dot { border-radius: 2px; }
+/* The picked entry in a library list (Snippets): yellow alone is 1.4:1 on the light panel, so a dark edge marks it (15+:1). */
+.wb-library-list button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #16191d; }
+/* Undo toast: its background is --wb-fg, so the ring takes the page colour instead (14.2 / 15.7 on the toast). */
+.wb-toast-body :focus-visible { outline-color: var(--wb-bg); }
 @media (forced-colors: active) {
   .suite-header::after, .catalog-row::after { forced-color-adjust: none; }
   .wb-segmented button[aria-pressed="true"] { border: 2px solid Highlight; }
 }
-/* Phones: the uppercase brand and the mono links are wide, so they step down to keep the bar on one row at 320px. */
-@media (max-width: 480px) {
+/* Phones and narrow windows: the uppercase brand and the mono links are wide, so they step down to keep the bar on one
+   row from 320px up. Above 480px "All tools" is back, so the step stays until the full-size bar fits. */
+@media (max-width: 640px) {
   .suite-brand { font-size: 14px; font-stretch: 100%; letter-spacing: 0; }
   .suite-brand::before { width: 12px; height: 12px; margin-right: 8px; }
-  .suite-header nav a { font-family: var(--wb-font); font-size: 14px; }
+  .suite-header nav a { padding: 0 8px; font-family: var(--wb-font); font-size: 14px; }
 }
 @media (max-width: 359px) { .suite-brand::before { display: none; } .suite-brand { font-size: 13px; } .suite-header nav a { padding: 0 6px; } }
