@@ -53,7 +53,7 @@ describe("social card", () => {
 
 describe("root layout metadata", () => {
   it("leaves twitter title and description to each page, so tool cards keep their own text", async () => {
-    vi.doMock("next/font/google", () => ({ Inter: () => ({ variable: "--font-wb" }) }));
+    vi.doMock("next/font/google", () => ({ Archivo: () => ({ variable: "--font-wb" }), Space_Mono: () => ({ variable: "--font-wb-mono" }) }));
     const { metadata } = await import("../app/layout");
     expect(metadata.twitter).toEqual({ card: "summary_large_image", images: ["/og.png"] });
   });

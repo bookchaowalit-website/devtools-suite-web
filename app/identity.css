@@ -1,0 +1,99 @@
+/*
+ * Identity (2026-12-11): a workshop toolbox. Steel grey, safety yellow, Archivo for text and Space Mono for labels.
+ * Loaded after workbench.css, so these values override the --wb-* tokens and a few shell rules; the shell's
+ * structure, sizes and focus rings stay. Signature: tool tabs and the tool list look like drawer labels in a
+ * toolbox, and the suite bar carries a hazard stripe. Contrast (WCAG formula, light / dark), also in DESIGN.md:
+ * --wb-fg on --wb-bg 14.2 / 15.7, on --wb-surface 16.6 / 13.8; --wb-muted on --wb-bg 6.4 / 8.1, on --wb-surface 7.5 / 7.1;
+ * --wb-accent on --wb-bg 6.9 / 12.3, on --wb-surface 8.1 / 10.8; button text on safety yellow 11.7 / 11.8;
+ * --wb-success 5.5 / 7.7 and --wb-danger 5.5 / 5.5 on the page; --wb-field-line 3.8 / 4.1 on --wb-bg, 4.5 / 3.6 on --wb-surface;
+ * suite bar: white 16.6 and yellow 11.5 on #1b1f24.
+ */
+:root {
+  --wb-bg: #e4e7ea;
+  --wb-surface: #f7f8f9;
+  --wb-fg: #16191d;
+  --wb-muted: #4a525c;
+  --wb-line: #b9c0c8;
+  --wb-field-line: #6b7480;
+  --wb-accent: #1d4f7a;
+  --wb-button: #ffcc00;
+  --wb-button-hover: #e6b800;
+  --wb-button-fg: #16191d;
+  --wb-focus: #16191d;
+  --wb-danger: #b3191f;
+  --wb-success: #15692e;
+  --wb-track: #d3d8de;
+  --wb-thumb: #ffcc00;
+  --wb-seg-line: #16191d;
+  --wb-shadow: 0 2px 0 #b9c0c8;
+  --wb-radius: 6px;
+  --wb-radius-sm: 4px;
+  --wb-yellow: #ffcc00;
+  --wb-bar: #1b1f24;
+  --wb-font: var(--font-wb), "Archivo", system-ui, sans-serif;
+  --wb-mono: var(--font-wb-mono), "Space Mono", ui-monospace, Menlo, Consolas, monospace;
+  /* Brushed steel: faint vertical grain on the page. */
+  --wb-grain: repeating-linear-gradient(90deg, rgb(255 255 255 / 22%) 0 1px, transparent 1px 3px, rgb(0 0 0 / 2.5%) 3px 4px, transparent 4px 7px);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --wb-bg: #15181c; --wb-surface: #1f242a; --wb-fg: #eef1f4; --wb-muted: #a7b0ba; --wb-line: #343b44; --wb-field-line: #6f7a87;
+    --wb-accent: #ffd23f; --wb-button: #ffcc00; --wb-button-hover: #ffd84d; --wb-button-fg: #15181c; --wb-focus: #ffd23f;
+    --wb-danger: #ff6961; --wb-success: #30d158; --wb-track: #2a3038; --wb-thumb: #ffcc00; --wb-seg-line: #15181c;
+    --wb-shadow: 0 2px 0 #0b0d10;
+    --wb-grain: repeating-linear-gradient(90deg, rgb(255 255 255 / 2.5%) 0 1px, transparent 1px 4px, rgb(0 0 0 / 15%) 4px 5px, transparent 5px 7px);
+  }
+}
+html, body, .wb { background-color: var(--wb-bg); background-image: var(--wb-grain); }
+
+/* Suite bar: dark steel with a yellow brand and a black-and-yellow hazard stripe along the bottom. */
+.suite-header { background: var(--wb-bar); border-bottom: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.suite-header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 6px; background: repeating-linear-gradient(-45deg, var(--wb-yellow) 0 10px, #16191d 10px 20px); pointer-events: none; }
+.suite-brand { color: #ffffff; font-weight: 800; letter-spacing: .01em; text-transform: uppercase; font-stretch: 112%; }
+.suite-brand::before { content: ""; width: 14px; height: 14px; margin-right: 10px; border: 3px solid var(--wb-yellow); border-radius: 2px; }
+.suite-header nav a { color: var(--wb-yellow); font-family: var(--wb-mono); font-size: 14px; border-radius: 4px; }
+.suite-header nav a:hover { background: rgb(255 255 255 / 10%); }
+.suite-header a:focus-visible { outline-color: var(--wb-yellow); }
+.suite-footer { border-top: 6px solid var(--wb-bar); }
+.suite-footer a { font-family: var(--wb-mono); font-size: 14px; }
+
+/* Headings: Archivo, heavy and slightly wide, like stencilled labels. */
+.catalog h1, .wb-intro h1 { font-weight: 800; font-stretch: 108%; letter-spacing: -.02em; }
+.catalog-quick-head h2, .catalog-group-title { font-weight: 800; font-stretch: 108%; }
+.catalog-group-title span, .catalog-count, .catalog-jump a span { font-family: var(--wb-mono); }
+
+/* Buttons: square-ish yellow keys with a dark keel. */
+.wb-button { border-radius: 6px; box-shadow: inset 0 -3px 0 rgb(0 0 0 / 18%); font-weight: 700; }
+.wb-button-plain, .catalog-clear, .catalog-quick-link { border-radius: 6px; font-weight: 600; }
+.wb-pane, .wb-card, .wb-fields, .wb-diff, .wb-table-wrap, .catalog-empty { border-width: 2px; }
+
+/* Signature 1: tool tabs (segmented controls) are drawer labels: label plates in a steel rail, the open one is safety yellow. */
+.wb-segmented { gap: 4px; padding: 4px; border: 2px solid var(--wb-field-line); border-radius: 6px; background: var(--wb-track); }
+.wb-segmented button { border-radius: 3px; font-family: var(--wb-mono); font-size: 14px; letter-spacing: .02em; }
+.wb-segmented button:not([aria-pressed="true"]):not(:disabled):hover { background: var(--wb-surface); }
+.wb-segmented button[aria-pressed="true"] { background: var(--wb-thumb); color: #16191d; font-weight: 700; box-shadow: inset 0 0 0 1px var(--wb-seg-line), inset 0 -3px 0 rgb(0 0 0 / 20%); }
+
+/* Signature 2: the tool list is a chest of drawers. Each row is a drawer front: a label plate with the tool name, a handle below. */
+.catalog-jump a { border: 2px solid var(--wb-field-line); border-radius: 4px; font-family: var(--wb-mono); font-size: 14px; text-transform: uppercase; letter-spacing: .02em; }
+.catalog-search input { border-radius: 6px; border-width: 2px; }
+.catalog-row { position: relative; gap: 6px; padding: 12px 14px 24px; border: 2px solid var(--wb-field-line); border-left: 8px solid var(--tone); border-radius: 6px; background: linear-gradient(180deg, var(--wb-surface), color-mix(in srgb, var(--wb-surface) 86%, var(--wb-track))); box-shadow: var(--wb-shadow); }
+.catalog-row:hover { background: var(--wb-surface); border-color: var(--wb-fg); border-left-color: var(--tone); }
+.catalog-row h3 { align-self: flex-start; padding: 2px 10px; border: 1px solid var(--wb-field-line); border-radius: 2px; background: var(--wb-bg); font-family: var(--wb-mono); font-size: 15px; font-weight: 700; letter-spacing: .01em; box-shadow: inset 0 0 0 2px var(--wb-surface); }
+.catalog-row::after { content: ""; position: absolute; left: 50%; bottom: 9px; width: 56px; height: 6px; margin-left: -28px; border-radius: 3px; background: var(--wb-field-line); pointer-events: none; }
+.catalog-dot { border-radius: 2px; }
+/* The picked entry in a library list (Snippets): yellow alone is 1.4:1 on the light panel, so a dark edge marks it (15+:1). */
+.wb-library-list button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #16191d; }
+/* Undo toast: its background is --wb-fg, so the ring takes the page colour instead (14.2 / 15.7 on the toast). */
+.wb-toast-body :focus-visible { outline-color: var(--wb-bg); }
+@media (forced-colors: active) {
+  .suite-header::after, .catalog-row::after { forced-color-adjust: none; }
+  .wb-segmented button[aria-pressed="true"] { border: 2px solid Highlight; }
+}
+/* Phones and narrow windows: the uppercase brand and the mono links are wide, so they step down to keep the bar on one
+   row from 320px up. Above 480px "All tools" is back, so the step stays until the full-size bar fits. */
+@media (max-width: 640px) {
+  .suite-brand { font-size: 14px; font-stretch: 100%; letter-spacing: 0; }
+  .suite-brand::before { width: 12px; height: 12px; margin-right: 8px; }
+  .suite-header nav a { padding: 0 8px; font-family: var(--wb-font); font-size: 14px; }
+}
+@media (max-width: 359px) { .suite-brand::before { display: none; } .suite-brand { font-size: 13px; } .suite-header nav a { padding: 0 6px; } }
