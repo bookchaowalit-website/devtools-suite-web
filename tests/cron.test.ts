@@ -40,6 +40,20 @@ describe("validateCron", () => {
   it("asks for exactly five fields", () => {
     expect(validateCron("0 9 * *")).toEqual({ ok: false, field: null, message: "A cron expression needs exactly five fields; this one has 4." });
     expect(validateCron("")).toMatchObject({ ok: false, field: null });
+    expect(validateCron(" \t\n")).toEqual({ ok: false, field: null, message: "A cron expression needs exactly five fields; this one has 0." });
+    expect(validateCron("0 0 9 * * 1")).toMatchObject({ ok: false, field: null, message: expect.stringContaining("has 6") }); // a seconds field
+    expect(validateCron("@daily")).toMatchObject({ ok: false, field: null });
+  });
+
+  it("accepts tabs between fields, leading zeros, one-value ranges and steps wider than the range", () => {
+    for (const expr of ["0\t9\t*\t*\t1", "05 09 01 01 *", "5-5 * * * *", "*/90 * * * *"]) expect(validateCron(expr), expr).toEqual({ ok: true });
+  });
+
+  it("rejects malformed fields and names the first bad one", () => {
+    for (const field of ["1.5", "1-", "1-2-3", "**", "?", "L", "*/", "*/-5", "*/1.5", ",", "1,", "๕"]) {
+      expect(validateCron(`0 0 ${field} * *`), field).toMatchObject({ ok: false, field: 2 });
+    }
+    expect(validateCron("60 24 0 13 8")).toMatchObject({ ok: false, field: 0 });
   });
 });
 
@@ -93,6 +107,29 @@ describe("describe and nextRuns", () => {
     expect(sundays).toEqual(nextRuns("0 12 * * 0", 3));
     expect(sundays).toHaveLength(3);
     expect(nextRuns("0 9 * * 1-5", 5)).toHaveLength(5);
+  });
+});
+
+describe("run dates at calendar edges", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+  const runs = (from: string, expr: string, count: number) => {
+    vi.setSystemTime(new Date(from));
+    return nextRunDates(expr, count, { utc: true }).map((date) => date.toISOString().slice(0, 16));
+  };
+
+  it("starts after the current minute and crosses the end of the year", () => {
+    expect(runs("2026-12-31T23:59:00Z", "59 23 * * *", 1)).toEqual(["2027-01-01T23:59"]);
+    expect(runs("2026-12-31T23:58:59Z", "* * * * *", 2)).toEqual(["2026-12-31T23:59", "2027-01-01T00:00"]);
+  });
+
+  it("skips months without day 31 and finds 29 February in a leap year", () => {
+    expect(runs("2026-01-31T12:00:00Z", "0 0 31 * *", 3)).toEqual(["2026-03-31T00:00", "2026-05-31T00:00", "2026-07-31T00:00"]);
+    expect(runs("2028-02-01T00:00:00Z", "0 0 29 2 *", 1)).toEqual(["2028-02-29T00:00"]);
+  });
+
+  it("finds no run for a date that never exists", () => {
+    expect(runs("2026-01-01T00:00:00Z", "0 0 31 2 *", 1)).toEqual([]);
   });
 });
 

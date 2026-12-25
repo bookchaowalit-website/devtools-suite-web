@@ -40,6 +40,38 @@ test("replacements, repeated lines, empty lines and the final newline", () => {
   // Only the final newline differs: the last line shows as changed, as in the patch.
   assert.deepEqual(lineDiff("a\n", "a").map(op => [op.type, op.noEol ?? false]), [["del", false], ["add", true]]);
 });
+test("fully different texts of different lengths: every line removed, then every line added", () => {
+  const ops = lineDiff("a\nb\nc\n", "ก\n🚀\n");
+  assert.deepEqual(ops, [
+    { type: "del", line: "a", left: 1, right: null },
+    { type: "del", line: "b", left: 2, right: null },
+    { type: "del", line: "c", left: 3, right: null },
+    { type: "add", line: "ก", left: null, right: 1 },
+    { type: "add", line: "🚀", left: null, right: 2 },
+  ]);
+  // The third removed line has no partner.
+  assert.deepEqual([...pairChanges(ops).entries()], [[0, 3], [3, 0], [1, 4], [4, 1]]);
+});
+test("identical texts have no pairs or word diffs, and their patch body is only context", () => {
+  const text = "สวัสดี\n\n🚀 go\n";
+  const { ops, approximate } = diffLines(text, text);
+  assert.equal(approximate, false);
+  assert.ok(ops.every((op) => op.type === "equal" && op.left === op.right));
+  assert.equal(pairChanges(ops).size, 0);
+  assert.equal(wordDiffs(ops, approximate).size, 0);
+  assert.equal(unifiedDiff(text, text), "--- a/file.txt\n+++ b/file.txt\n@@ -1,3 +1,3 @@\n สวัสดี\n \n 🚀 go\n");
+});
+test("case, trailing spaces and CRLF line endings count as differences", () => {
+  for (const [left, right] of [["Line\n", "line\n"], ["a\n", "a \n"], ["a\r\n", "a\n"]]) {
+    assert.deepEqual(lineDiff(left, right).map((op) => op.type), ["del", "add"], JSON.stringify([left, right]));
+  }
+});
+test("word diff of empty, identical and fully different lines", () => {
+  assert.deepEqual(wordDiff("", ""), { before: [], after: [] });
+  assert.deepEqual(wordDiff("", "new"), { before: [], after: [{ text: "new", changed: true }] });
+  assert.deepEqual(wordDiff("same line", "same line"), { before: [{ text: "same line", changed: false }], after: [{ text: "same line", changed: false }] });
+  assert.deepEqual(wordDiff("เก่า", "ใหม่"), { before: [{ text: "เก่า", changed: true }], after: [{ text: "ใหม่", changed: true }] });
+});
 test("large texts never build a table past the cap: shared ends are matched, the middle is approximate", () => {
   const side = Array.from({ length: 2500 }, (_, i) => `line ${i}`);
   const big = diffLines(side.join("\n"), side.map((line) => `${line}!`).join("\n"));
