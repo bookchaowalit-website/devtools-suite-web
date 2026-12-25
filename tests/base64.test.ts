@@ -57,6 +57,29 @@ describe("edge cases", () => {
     assert.deepEqual(textStats(""), { characters: 0, bytes: 0 });
   });
 
+  it("treats empty and whitespace-only input as empty text", () => {
+    assert.equal(encodeBase64(""), "");
+    for (const input of ["", " ", "\n\t ", "\u200B\uFEFF"]) assert.equal(decodeBase64(input), "", JSON.stringify(input));
+  });
+
+  it("round-trips Thai marks and digits and multi-code-point emoji in both alphabets", () => {
+    for (const text of ["น้ำใจที่ยิ่งใหญ่", "๑๒๓ ฿ ๆ ฯลฯ", "👨‍👩‍👧", "👍🏽", "🇹🇭", "❤️", "กำลังไป 🇹🇭\r\nเร็ว ๆ นี้ 👩🏽‍💻"]) {
+      assert.equal(decodeBase64(encodeBase64(text)), text);
+      assert.equal(decodeBase64(encodeBase64(text, { urlSafe: true })), text);
+    }
+  });
+
+  it("rejects padding without data, data URLs and text that is not Base64", () => {
+    for (const input of ["=", "==", "SGk===", "data:text/plain;base64,SGk=", "สวัสดี", "🚀"]) {
+      assert.throws(() => decodeBase64(input), Base64Error, input);
+    }
+  });
+
+  it("rejects a payload cut in the middle of a Thai character or an emoji", () => {
+    assert.throws(() => decodeBase64("4Lg="), /not valid UTF-8/); // first 2 of the 3 bytes of a Thai letter
+    assert.throws(() => decodeBase64("8J+a"), /not valid UTF-8/); // first 3 of the 4 bytes of 🚀
+  });
+
   it("pluralizes counter labels", () => {
     assert.equal(plural(1, "byte"), "1 byte");
     assert.equal(plural(0, "byte"), "0 bytes");

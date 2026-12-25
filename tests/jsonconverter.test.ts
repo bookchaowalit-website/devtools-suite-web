@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { describeProblem, offsetOf, transformDocument, jsonToYaml, yamlToJson } from "@/lib/jsonconverter/conversion";
+import { describeProblem, lineColumn, offsetOf, transformDocument, jsonToYaml, yamlToJson } from "@/lib/jsonconverter/conversion";
 
 test("formats and minifies valid JSON without changing its values", () => {
   const source = '{ "name": "book", "active": true, "count": 2 }';
@@ -62,6 +62,56 @@ test("errors say the line and column and give the offset to jump to", () => {
   assert.equal(offsetOf("ab\ncd", 2, 2), 4);
   // Older engines only say "at position N".
   assert.deepEqual(describeProblem("[1,]", new SyntaxError("Unexpected token ] in JSON at position 3")).line, 1);
+});
+
+test("empty documents are errors in every mode, with a message to show", () => {
+  for (const input of ["", " \n\t"]) {
+    for (const mode of ["PRETTY", "MINIFY", "JSON → YAML"] as const) assert.throws(() => transformDocument(input, mode), SyntaxError);
+  }
+  assert.throws(() => transformDocument("", "YAML → JSON"), /Enter a JSON or YAML document/);
+  assert.deepEqual(describeProblem("", null), { message: "Could not convert this document.", line: null, column: null, offset: null });
+});
+
+test("rejects JavaScript-style and incomplete JSON in every mode that reads JSON", () => {
+  for (const input of ['{"a":1,}', "[1,]", "{a:1}", "{'a':1}", '{"a":1} // note', "{} {}", '{"a":[1,{"b":2}', '"open', "01", "NaN", "undefined"]) {
+    for (const mode of ["PRETTY", "MINIFY", "JSON → YAML"] as const) assert.throws(() => transformDocument(input, mode), SyntaxError, `${mode} ${input}`);
+  }
+});
+
+test("formats nested objects and arrays, empty containers, Thai text and emoji", () => {
+  const source = '{"ชื่อ":"สมชาย 🚀","a":[[],{},[{"b":{"c":[null,false]}}]]}';
+  const pretty = `{
+  "ชื่อ": "สมชาย 🚀",
+  "a": [
+    [],
+    {},
+    [
+      {
+        "b": {
+          "c": [
+            null,
+            false
+          ]
+        }
+      }
+    ]
+  ]
+}`;
+  assert.equal(transformDocument(source, "PRETTY"), pretty);
+  assert.equal(transformDocument(pretty, "MINIFY"), source);
+  assert.equal(transformDocument(transformDocument(transformDocument(source, "JSON → YAML"), "YAML → JSON"), "MINIFY"), source);
+});
+
+test("handles deeply nested JSON", () => {
+  const source = `${'{"a":['.repeat(200)}1${"]}".repeat(200)}`;
+  assert.equal(transformDocument(transformDocument(source, "PRETTY"), "MINIFY"), source);
+});
+
+test("a position past the end of the text is clamped to it", () => {
+  assert.equal(offsetOf("ab\ncd", 9, 9), 5);
+  assert.equal(offsetOf("", 1, 1), 0);
+  assert.deepEqual(lineColumn("ab\ncd", 99), { line: 2, column: 3 });
+  assert.deepEqual(lineColumn("ab\ncd", -1), { line: 1, column: 1 });
 });
 
 test("reads Firefox's error position too", () => {
