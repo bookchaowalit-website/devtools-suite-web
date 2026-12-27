@@ -1,5 +1,5 @@
 import { expect, open, test } from "./fixtures";
-import { test as bare, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 // One test per tool: a known input, and the output worked out here by hand (not read back from the app).
 test.use({ permissions: ["clipboard-read", "clipboard-write"] });
@@ -479,9 +479,11 @@ test("Snippets MCP endpoint: lists tools, searches, rejects broken requests", as
 });
 
 // A host that cannot be reached makes the browser itself log an error, so this one test skips the "no console error" check.
-bare(
-  "Latency Test: an unreachable address is a readable failure, and the page keeps working",
-  async ({ page }) => {
+test.describe("unreachable address", () => {
+  test.use({ outage: true });
+  test("Latency Test: an unreachable address is a readable failure, and the page keeps working", async ({
+    page,
+  }) => {
     await page.route("https://down.test/**", (route) => route.abort("connectionrefused"));
     await open(page, "/latency-test");
     await box(page, /URL to test/).fill("https://down.test/");
@@ -489,5 +491,5 @@ bare(
     await expect(page.locator("ol.wb-log li")).toContainText("Failed");
     await expect(page.locator("dl.wb-figures div", { hasText: "Average" })).toContainText("—");
     await expect(page.getByRole("button", { name: "Test", exact: true })).toBeEnabled();
-  },
-);
+  });
+});
