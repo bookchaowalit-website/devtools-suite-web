@@ -15,6 +15,8 @@ export default function ClipboardManagerTool() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const [pasteBlocked, setPasteBlocked] = useState(false);
+  // True while the browser refuses to store the list (storage full or blocked): the items then live only until the tab closes.
+  const [notStored, setNotStored] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const undo = useUndo();
   const hydrated = useRef(false);
@@ -32,7 +34,12 @@ export default function ClipboardManagerTool() {
   }, []);
   // "2 hours ago" stays true while the page is open.
   useEffect(() => { const timer = window.setInterval(() => setNow(Date.now()), 30_000); return () => window.clearInterval(timer); }, []);
-  useEffect(() => { if (hydrated.current) { try { writeSnippets(localStorage, KEY, items); } catch { /* storage unavailable */ } } }, [items]);
+  useEffect(() => {
+    if (!hydrated.current) return;
+    let stored = false;
+    try { stored = writeSnippets(localStorage, KEY, items); } catch { /* storage unavailable */ }
+    setNotStored(!stored);
+  }, [items]);
 
   const filtered = useMemo(() => searchSnippets(items, query), [items, query]);
 
@@ -69,6 +76,8 @@ export default function ClipboardManagerTool() {
         {pasteBlocked ? <p className="wb-note wb-note-alert" aria-hidden="true"><AlertIcon />The browser blocked clipboard access. Click the box and press Ctrl+V (⌘V on a Mac) instead.</p> : null}
       </section>
       <p className="wb-sr" role="status" aria-live="polite">{announcement}</p>
+
+      {notStored && items.length > 0 ? <p className="wb-error" role="alert"><AlertIcon />Your browser could not save these items (storage is full or blocked). They are kept only until you close or reload this tab. Copy anything you need.</p> : null}
 
       <section className="wb-card wb-panes-gap" aria-labelledby="saved-title">
         <div className="wb-card-head">
