@@ -1,10 +1,8 @@
 import { renderToString } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 // Interface coverage (ADR-0015 §1.2, free tool): every page links the privacy policy, the public
 // status page and a contact, and the layout carries Open Graph metadata.
-
-vi.mock("next/font/google", () => ({ Archivo: () => ({ variable: "font-wb", className: "font-wb" }), Space_Mono: () => ({ variable: "font-wb-mono", className: "font-wb-mono" }) }));
 
 const { default: RootLayout, metadata } = await import("@/app/layout");
 

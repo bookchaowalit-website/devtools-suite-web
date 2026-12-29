@@ -51,7 +51,7 @@ Page structure:
 ## Moving a tool onto the shell
 
 1. Keep `lib/<slug>/` logic and its tests unchanged.
-2. Rewrite `app/(tools)/<slug>/page.tsx` with the pieces above; delete `tool.css` and any `next/font` in the tool layout.
+2. Rewrite `app/(tools)/<slug>/page.tsx` with the pieces above; delete `tool.css` and any font loading in the tool layout.
 3. Keep `canonical: "/<slug>"` in the layout; set a plain `title`.
 4. Add a render test like `tests/base64-page.test.tsx` or `tests/workbench-pages.test.tsx`.
 5. Screenshot 375 / 768 / 1440 in light and dark before merging.
