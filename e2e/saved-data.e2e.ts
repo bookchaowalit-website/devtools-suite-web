@@ -123,6 +123,8 @@ test("Clipboard Manager: when the browser cannot store, the visitor is told the 
   await newItem(page).fill("not stored");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(saved(page, "not stored")).toBeVisible();
+  // What a screen reader hears says the same, never "Saved.".
+  await expect(page.locator("p.wb-sr[role=status]").first()).toHaveText(/could not save this list/);
   await expect(
     page.getByRole("alert").filter({ hasText: /not saved|could not save/i }),
   ).toBeVisible();

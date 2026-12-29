@@ -6,6 +6,8 @@ import { addSnippet, deleteSnippet, restoreSnippet, savedWhen, searchSnippets, t
 import { readSnippets, writeSnippets } from "@/lib/clipboard-manager/storage";
 
 const KEY = "devtools-suite:clipboard-manager:items-v2";
+// Shown on the page and, after Save, read out instead of "Saved.".
+const NOT_STORED = "Your browser could not save this list (storage is full or blocked). Changes are kept only until you reload, close this tab or open another tool: then new items are lost and deleted ones can come back. Copy anything you need.";
 
 export default function ClipboardManagerTool() {
   const [items, setItems] = useState<Snippet[]>([]);
@@ -48,9 +50,13 @@ export default function ClipboardManagerTool() {
   const save = () => {
     if (!draft.trim()) return;
     setChanged(true);
-    setItems((current) => addSnippet(current, draft, crypto.randomUUID(), Date.now()));
+    const next = addSnippet(items, draft, crypto.randomUUID(), Date.now());
+    // Written here as well as after the render, so the status never says "Saved." about a list the browser refused.
+    let stored = false;
+    try { stored = writeSnippets(localStorage, KEY, next); } catch { /* storage unavailable */ }
+    setItems(next);
     setDraft("");
-    setAnnouncement("Saved.");
+    setAnnouncement(stored ? "Saved." : NOT_STORED);
   };
   const paste = async () => {
     try { setDraft(await navigator.clipboard.readText()); setPasteBlocked(false); setAnnouncement("Pasted from the clipboard. Press Save to keep it."); }
@@ -81,7 +87,7 @@ export default function ClipboardManagerTool() {
       </section>
       <p className="wb-sr" role="status" aria-live="polite">{announcement}</p>
 
-      {notStored && (items.length > 0 || changed) ? <p className="wb-error" role="alert"><AlertIcon />Your browser could not save this list (storage is full or blocked). Changes are kept only until you reload, close this tab or open another tool: then new items are lost and deleted ones can come back. Copy anything you need.</p> : null}
+      {notStored && (items.length > 0 || changed) ? <p className="wb-error" role="alert"><AlertIcon />{NOT_STORED}</p> : null}
 
       <section className="wb-card wb-panes-gap" aria-labelledby="saved-title">
         <div className="wb-card-head">
