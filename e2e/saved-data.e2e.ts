@@ -128,6 +128,28 @@ test("Clipboard Manager: when the browser cannot store, the visitor is told the 
   ).toBeVisible();
 });
 
+test("deleting the last item when the list cannot be saved says so: it comes back", async ({
+  page,
+}) => {
+  await open(page, "/clipboard-manager");
+  await newItem(page).fill("keeps coming back");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(saved(page, "keeps coming back")).toBeVisible();
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => {
+      throw new DOMException("full", "QuotaExceededError");
+    };
+  });
+  await saved(page, "keeps coming back").getByRole("button", { name: "Delete" }).click();
+  await expect(saved(page, "keeps coming back")).toHaveCount(0);
+  await expect(page.getByRole("alert").filter({ hasText: /could not save/i })).toContainText(
+    "another tool",
+  );
+  await page.reload();
+  await ready(page);
+  await expect(saved(page, "keeps coming back")).toBeVisible();
+});
+
 test("the home page: search narrows the list, a quick JSON converter works, every tool opens", async ({
   page,
 }) => {

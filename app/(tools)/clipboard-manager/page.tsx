@@ -15,8 +15,10 @@ export default function ClipboardManagerTool() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const [pasteBlocked, setPasteBlocked] = useState(false);
-  // True while the browser refuses to store the list (storage full or blocked): the items then live only until the tab closes.
+  // True while the browser refuses to store the list (storage full or blocked): changes then live only as long as this page.
   const [notStored, setNotStored] = useState(false);
+  // The visitor saved, pinned or deleted something: with an empty list, that still needs the warning.
+  const [changed, setChanged] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const undo = useUndo();
   const hydrated = useRef(false);
@@ -45,6 +47,7 @@ export default function ClipboardManagerTool() {
 
   const save = () => {
     if (!draft.trim()) return;
+    setChanged(true);
     setItems((current) => addSnippet(current, draft, crypto.randomUUID(), Date.now()));
     setDraft("");
     setAnnouncement("Saved.");
@@ -56,6 +59,7 @@ export default function ClipboardManagerTool() {
   // Delete is immediate but can be undone for a few seconds from the toast.
   // Undo puts back only the deleted item, into the list as it is now (items saved or pinned since are kept).
   const remove = (item: Snippet) => {
+    setChanged(true);
     setItems((current) => deleteSnippet(current, item.id));
     undo.offer("Item deleted.", () => setItems((current) => restoreSnippet(current, item)));
   };
@@ -77,7 +81,7 @@ export default function ClipboardManagerTool() {
       </section>
       <p className="wb-sr" role="status" aria-live="polite">{announcement}</p>
 
-      {notStored && items.length > 0 ? <p className="wb-error" role="alert"><AlertIcon />Your browser could not save these items (storage is full or blocked). They are kept only until you close or reload this tab. Copy anything you need.</p> : null}
+      {notStored && (items.length > 0 || changed) ? <p className="wb-error" role="alert"><AlertIcon />Your browser could not save this list (storage is full or blocked). Changes are kept only until you reload, close this tab or open another tool: then new items are lost and deleted ones can come back. Copy anything you need.</p> : null}
 
       <section className="wb-card wb-panes-gap" aria-labelledby="saved-title">
         <div className="wb-card-head">
