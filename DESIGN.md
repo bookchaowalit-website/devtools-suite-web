@@ -5,7 +5,7 @@
 **In one line:** steel grey and safety yellow, with tool tabs and the tool list drawn as labelled toolbox drawers.
 
 - **Fonts:** Archivo (text and headings; headings 800 with the width axis at 108%, like stencilled labels) and
-  Space Mono (labels, tabs, links in the bar and footer, code), from next/font/google in `app/layout.tsx`.
+  Space Mono (labels, tabs, links in the bar and footer, code), from `app/fonts.ts`, files in `public/fonts`.
 - **Where:** `app/identity.css`, loaded after `app/workbench.css`. It overrides the `--wb-*` tokens and a few shell
   rules; the Workbench structure, sizes and rules in `WORKBENCH.md` stay.
 
