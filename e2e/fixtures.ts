@@ -2,9 +2,9 @@ import { test as base, expect, type Page } from "@playwright/test";
 
 /**
  * Collects what a visitor would feel as broken; `check` fails the test on any of it.
- * With `failing`, a test makes requests fail on purpose: only those are excused, never an uncaught error.
+ * With `failing`, a test makes requests under one address fail on purpose: only their load errors are excused.
  */
-export async function watch(page: Page, baseURL: string, failing: () => boolean = () => false) {
+export async function watch(page: Page, baseURL: string, failing: () => string = () => "") {
   const problems: string[] = [];
   // Statistics scripts exist only on Vercel.
   await page.route(/\/_vercel\//, (route) =>
@@ -13,17 +13,22 @@ export async function watch(page: Page, baseURL: string, failing: () => boolean 
   page.on("pageerror", (error) => problems.push(`uncaught: ${error.message}`));
   page.on("console", (message) => {
     if (message.type() !== "error") return;
-    if (failing() && message.text().startsWith("Failed to load resource")) return;
+    if (
+      failing() &&
+      message.location().url.startsWith(failing()) &&
+      message.text().startsWith("Failed to load resource")
+    )
+      return;
     problems.push(`console: ${message.text()}`);
   });
   // A request that never got an answer. ERR_ABORTED is the browser dropping one itself, e.g. on leaving the page.
   page.on("requestfailed", (request) => {
     const why = request.failure()?.errorText ?? "";
-    if (!failing() && request.url().startsWith(baseURL) && !why.includes("ERR_ABORTED"))
+    if (request.url().startsWith(baseURL) && !why.includes("ERR_ABORTED"))
       problems.push(`${why} ${request.url()}`);
   });
   page.on("response", (response) => {
-    if (!failing() && response.status() >= 400 && response.url().startsWith(baseURL))
+    if (response.status() >= 400 && response.url().startsWith(baseURL))
       problems.push(`${response.status()} ${response.url()}`);
   });
   return async function check() {
@@ -50,9 +55,9 @@ export async function ready(page: Page) {
 }
 
 // Every test also fails on an uncaught error, a console error, a failed request to this app, or sideways scrolling.
-// `test.use({ outage: true })` is for tests that make requests fail on purpose.
-export const test = base.extend<{ outage: boolean; clean: void }>({
-  outage: [false, { option: true }],
+// `test.use({ outage: url })` is for tests that make requests to that address fail on purpose.
+export const test = base.extend<{ outage: string; clean: void }>({
+  outage: ["", { option: true }],
   clean: [
     async ({ page, baseURL, outage }, use) => {
       const check = await watch(page, baseURL!, () => outage);

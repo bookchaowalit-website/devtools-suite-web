@@ -79,7 +79,7 @@ export default function ClipboardManagerTool() {
           <label id="new-label" htmlFor="clip-draft">New item</label>
           <div className="wb-pane-tools">
             <button type="button" className="wb-button-plain" onClick={() => void paste()}>Paste</button>
-            <button type="button" className="wb-button" onClick={save} disabled={!draft.trim()}>Save</button>
+            <button type="button" className="wb-button" onClick={save} disabled={!loaded || !draft.trim()}>Save</button>
           </div>
         </div>
         <textarea id="clip-draft" className="wb-textarea-short" value={draft} onChange={(event) => { setDraft(event.target.value); setPasteBlocked(false); }} placeholder="Type or paste text to keep" spellCheck={false} />

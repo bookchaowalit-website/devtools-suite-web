@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { expect, open, test } from "./fixtures";
 import type { Page } from "@playwright/test";
 
@@ -215,12 +216,14 @@ test("Hash Generator: known SHA digests of text and of a file, formats, and a ch
 
   await seg(page, "Hash a", "File").click();
   await page.locator('input[type="file"]').setInputFiles({
-    name: "hello.txt",
+    name: "file.txt",
     mimeType: "text/plain",
-    buffer: Buffer.from("hello world"),
+    // Not the text in the box, so the digest can only come from the file.
+    buffer: Buffer.from("from a file"),
   });
-  await expect(digest).toHaveText(sha256);
-  await box(page, /Expected hash/).fill("uU0nuZNNPgilLlLX2n2r+sSE7+N6U4DukIj3rOLvzek=");
+  const ofFile = createHash("sha256").update("from a file");
+  await expect(digest).toHaveText(ofFile.copy().digest("hex"));
+  await box(page, /Expected hash/).fill(ofFile.digest("base64"));
   await expect(page.getByText("Match: the SHA-256 hash is the same.")).toBeVisible();
 });
 
@@ -478,9 +481,9 @@ test("Snippets MCP endpoint: lists tools, searches, rejects broken requests", as
   expect(unknown.error).toBeTruthy();
 });
 
-// A host that cannot be reached makes the browser itself log an error, so this one test skips the "no console error" check.
+// A host that cannot be reached makes the browser itself log an error, so this one test excuses that one address.
 test.describe("unreachable address", () => {
-  test.use({ outage: true });
+  test.use({ outage: "https://down.test/" });
   test("Latency Test: an unreachable address is a readable failure, and the page keeps working", async ({
     page,
   }) => {
@@ -492,4 +495,28 @@ test.describe("unreachable address", () => {
     await expect(page.locator("dl.wb-figures div", { hasText: "Average" })).toContainText("—");
     await expect(page.getByRole("button", { name: "Test", exact: true })).toBeEnabled();
   });
+});
+
+test("Clipboard Manager: Save waits for the saved items, so it cannot write over them", async ({
+  page,
+}) => {
+  // The saved items are read on a zero-delay timer: hold those timers, so the test can act before the read.
+  await page.addInitScript(() => {
+    const real = window.setTimeout.bind(window);
+    const held: (() => void)[] = [];
+    let holding = true;
+    window.addEventListener("release-timers", () => {
+      holding = false;
+      held.splice(0).forEach((run) => real(run, 0));
+    });
+    window.setTimeout = ((run: () => void, delay?: number) =>
+      holding && !delay ? held.push(run) : real(run, delay)) as typeof window.setTimeout;
+  });
+  await open(page, "/clipboard-manager");
+  await box(page, /New item/).fill("typed early");
+  await expect(page.getByText("Loading saved items")).toBeVisible();
+  const save = page.getByRole("button", { name: "Save", exact: true });
+  await expect(save).toBeDisabled();
+  await page.evaluate(() => window.dispatchEvent(new Event("release-timers")));
+  await expect(save).toBeEnabled();
 });
