@@ -20,14 +20,14 @@ A developer who needs a quick, private, in-browser utility, and a portfolio visi
 
 | Route | Does | Does not |
 |---|---|---|
-| `/` | Catalogue of the 17 tools with name, one-line description and route. | — |
+| `/` | Catalogue of the 17 tools with name, one-line description and route, with a quick JSON converter above it. | — |
 | `/base64` | Encode text to Base64 or decode it back as you type (live result); UTF-8 safe; optional URL-safe output (no padding); decoding accepts standard or URL-safe input and ignores spaces and line breaks; character/byte counts; swap and copy. First tool on the Workbench shell (`WORKBENCH.md`). | No file-to-Base64, no Web Worker. |
 | `/color-palettes` | Six fixed preset palettes labelled static sample; copy one colour, the whole palette, or CSS variables / Tailwind / JSON tokens. Tailwind export now quotes its hyphenated keys so it parses as JS. On the Workbench shell. | No contrast or WCAG check, no palette generation, no UI-pattern previews. |
 | `/colorpicker` | Pick a colour and read/copy it as HEX, RGB and HSL (with clamping and round-trip conversion). On the Workbench shell. | No OKLCH, contrast checker, colour-blindness simulation or palette generation. |
-| `/cron` | Edit a standard 5-field cron expression or choose a preset; get a plain-English sentence and an estimated list of the next 5 run times in local time. Logic in `lib/cron/cron.ts`; next runs still browser-only. On the Workbench shell. | No visual builder, full validation, shareable URLs or non-standard fields. |
+| `/cron` | Edit a standard 5-field cron expression or choose a preset; get a plain-English sentence and an estimated list of up to 5 next run times within 400 days, in local time or UTC. Logic in `lib/cron/cron.ts`; next runs still browser-only. On the Workbench shell. | No visual builder, full validation, shareable URLs or non-standard fields. |
 | `/date-calculator` | Difference between two dates and add/subtract days, weeks or months, on a fixed Asia/Bangkok calendar. Today is filled in after hydration (no build-time date in the HTML). On the Workbench shell. | No working days, holidays or time-zone conversion. |
-| `/diffchecker` | Line-by-line comparison (one LCS algorithm) marking added and removed lines; swap and clear. Compares as you type. On the Workbench shell. | No character/word modes, other algorithms or sharing. |
-| `/hashgen` | SHA-1, SHA-256, SHA-384 or SHA-512 of the entered text via Web Crypto, recomputed as you type; copy the digest. On the Workbench shell. | No MD5, bcrypt, file hashing or batch comparison. |
+| `/diffchecker` | Line-by-line comparison (one LCS algorithm) marking added and removed lines; swap and clear. Words that differ in a changed line are highlighted, except in very large or approximate comparisons. Compares as you type. On the Workbench shell. | No choice of character or word modes, other algorithms or sharing. |
+| `/hashgen` | SHA-1, SHA-256, SHA-384 or SHA-512 of the entered text or a chosen file via Web Crypto, recomputed as the input changes; copy the digest. On the Workbench shell. | No MD5, bcrypt or batch comparison. |
 | `/jsonconverter` | Pretty-print or minify JSON, and convert JSON ↔ YAML (js-yaml); errors are shown; copy output. Result updates as you type. On the Workbench shell. | No tree view, syntax highlighting, CSV or XML. |
 | `/markdown-editor` | Split-pane editor with a live preview from a small built-in renderer (escaped HTML, safe links only); reset sample; copy source. On the Workbench shell. | No syntax highlighting, themes, or export to HTML/PDF/MDX. |
 | `/minifier` | Shrink JS with terser (loaded only on this page, renaming and compression off); CSS and HTML lose comments and extra whitespace only, so no CSS value is ever rewritten; JSON through `JSON.parse`; JS parse errors give line and column; size savings; copy. Logic in `lib/minifier/minify.ts`. On the Workbench shell. | No source maps or mangling. |
@@ -37,15 +37,15 @@ A developer who needs a quick, private, in-browser utility, and a portfolio visi
 | `/engineering-calc` | Illustrative simply-supported beam check: three load cases (uniform M = wL²/8, mid-span point M = PL/4, service), kN or kgf, input bounds and the formula shown. Result updates as you type. On the Workbench shell. | Not an engineering design tool; no codes, materials or deflection. |
 | `/latency-test` | Ping one URL you enter (or a preset) with `fetch`, with a timeout; keeps the last 12 runs for this tab with average, median, min and max. On the Workbench shell. | No multi-region probes, world map or history across sessions. |
 | `/clipboard-manager` | File text snippets by hand (or read the clipboard on request), search, pin, copy and delete; stored in `localStorage` (`devtools-suite:clipboard-manager:` keys). On the Workbench shell. | No passive clipboard listening, categories or syntax-aware formatting. |
-| `/snippets` | Three hard-coded sample snippets (React, Python, TypeScript): filter by category, read one, copy it. The open snippet now follows the filter. On the Workbench shell. | No saving, organising, syntax highlighting, sharing, private snippets or "500+" library. |
-| `POST /api/snippets/mcp` | Stateless JSON-RPC (`initialize`, `tools/list`, `tools/call` with `get_all`, `get_by_id`, `search`) over the same three snippets; bad JSON → 400, notifications → 202, unknown tools/methods → JSON-RPC errors. | No database or write tools. |
+| `/snippets` | 15 hard-coded sample snippets (React, Python, TypeScript): filter by category, read one, copy it. The open snippet now follows the filter. On the Workbench shell. | No saving, organising, syntax highlighting, sharing, private snippets or "500+" library. |
+| `POST /api/snippets/mcp` | Stateless JSON-RPC (`initialize`, `tools/list`, `tools/call` with `get_all`, `get_by_id`, `search`) over the same 15 snippets; bad JSON → 400, notifications → 202, unknown tools/methods → JSON-RPC errors. | No database or write tools. |
 
 Former subdomains (`base64.bookchaowalit.com` and the other 16) answer with a permanent redirect to their route
 here (host-matched redirects in `next.config.ts`, map in `lib/redirects.ts`).
 
 ## Errors
 
-Front-end and server errors go to Sentry (errors only, personal data stripped) when `NEXT_PUBLIC_SENTRY_DSN` is set.
+Front-end and server errors go to Sentry (no tracing; user and request fields are removed, free text is not searched) when `NEXT_PUBLIC_SENTRY_DSN` is set.
 
 ## Live URL and deploy state
 
