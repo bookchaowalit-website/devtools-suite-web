@@ -38,6 +38,7 @@ code and tests already hold; it adds no new promise. A named test checks the mai
 - **Then:** The Markdown preview shows HTML as text and makes no link for script or data addresses. The copied diff of LF text is one that `git apply` accepts. Pasted CRLF text becomes LF, so the patch may need `--ignore-whitespace` for a CRLF file.
 - **Checked by:**
   - `e2e/tools.e2e.ts`: "Markdown Editor: the preview follows the text, HTML is not run, reset can be undone"
+  - `tests/markdown-editor.test.ts`: "escapes raw HTML and attribute quotes"
   - `tests/markdown-editor.test.ts`: "rejects script schemes including case, encoding and whitespace variants"
   - `tests/diffchecker.test.ts`: "git apply accepts the copied diff and it reproduces the changed text"
 

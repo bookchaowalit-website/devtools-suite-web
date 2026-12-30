@@ -24,9 +24,9 @@ A developer who needs a quick, private, in-browser utility, and a portfolio visi
 | `/base64` | Encode text to Base64 or decode it back as you type (live result); UTF-8 safe; optional URL-safe output (no padding); decoding accepts standard or URL-safe input and ignores spaces and line breaks; character/byte counts; swap and copy. First tool on the Workbench shell (`WORKBENCH.md`). | No file-to-Base64, no Web Worker. |
 | `/color-palettes` | Six fixed preset palettes labelled static sample; copy one colour, the whole palette, or CSS variables / Tailwind / JSON tokens. Tailwind export now quotes its hyphenated keys so it parses as JS. On the Workbench shell. | No contrast or WCAG check, no palette generation, no UI-pattern previews. |
 | `/colorpicker` | Pick a colour and read/copy it as HEX, RGB and HSL (with clamping and round-trip conversion). On the Workbench shell. | No OKLCH, contrast checker, colour-blindness simulation or palette generation. |
-| `/cron` | Edit a standard 5-field cron expression or choose a preset; get a plain-English sentence and an estimated list of the next 5 run times in local time or UTC. Logic in `lib/cron/cron.ts`; next runs still browser-only. On the Workbench shell. | No visual builder, full validation, shareable URLs or non-standard fields. |
+| `/cron` | Edit a standard 5-field cron expression or choose a preset; get a plain-English sentence and an estimated list of up to 5 next run times within 400 days, in local time or UTC. Logic in `lib/cron/cron.ts`; next runs still browser-only. On the Workbench shell. | No visual builder, full validation, shareable URLs or non-standard fields. |
 | `/date-calculator` | Difference between two dates and add/subtract days, weeks or months, on a fixed Asia/Bangkok calendar. Today is filled in after hydration (no build-time date in the HTML). On the Workbench shell. | No working days, holidays or time-zone conversion. |
-| `/diffchecker` | Line-by-line comparison (one LCS algorithm) marking added and removed lines; swap and clear. Words that differ in a changed line are highlighted. Compares as you type. On the Workbench shell. | No choice of character or word modes, other algorithms or sharing. |
+| `/diffchecker` | Line-by-line comparison (one LCS algorithm) marking added and removed lines; swap and clear. Words that differ in a changed line are highlighted, except in very large or approximate comparisons. Compares as you type. On the Workbench shell. | No choice of character or word modes, other algorithms or sharing. |
 | `/hashgen` | SHA-1, SHA-256, SHA-384 or SHA-512 of the entered text or a chosen file via Web Crypto, recomputed as the input changes; copy the digest. On the Workbench shell. | No MD5, bcrypt or batch comparison. |
 | `/jsonconverter` | Pretty-print or minify JSON, and convert JSON ↔ YAML (js-yaml); errors are shown; copy output. Result updates as you type. On the Workbench shell. | No tree view, syntax highlighting, CSV or XML. |
 | `/markdown-editor` | Split-pane editor with a live preview from a small built-in renderer (escaped HTML, safe links only); reset sample; copy source. On the Workbench shell. | No syntax highlighting, themes, or export to HTML/PDF/MDX. |
@@ -45,7 +45,7 @@ here (host-matched redirects in `next.config.ts`, map in `lib/redirects.ts`).
 
 ## Errors
 
-Front-end and server errors go to Sentry (errors only, personal data stripped) when `NEXT_PUBLIC_SENTRY_DSN` is set.
+Front-end and server errors go to Sentry (no tracing; user and request fields are removed, free text is not searched) when `NEXT_PUBLIC_SENTRY_DSN` is set.
 
 ## Live URL and deploy state
 
