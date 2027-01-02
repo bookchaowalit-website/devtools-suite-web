@@ -2,13 +2,47 @@
 
 Devtools Workbench: the client-side developer tools of the Solo Empire
 portfolio merged into one Next.js 16 site. Each tool lives at `/<slug>`; `/`
-is a catalog. Everything runs in the browser, so nothing you type is uploaded.
-The only network call is the Latency Test pinging the URL you enter.
+is a catalog with search. All 17 tools run in the browser; only the Latency Test
+sends requests, to the URL you enter (see [What runs where](#what-runs-where)).
+
+- Demo: <https://devtools.bookchaowalit.com>
+- Source: <https://github.com/bookchaowalit-website/devtools-suite-web>
 
 This is phase 1 of the Devtools suite (see the showcase suites plan in the
 Solo Empire registry). Tools that need a real backend (status, uptime-monitor,
 error-logs, webhook-tester, devhub, mcplist, mcpdocs, github, changelog, lab,
 roadmaps, design, tools, language-forge) are not part of this phase.
+
+## Screenshots
+
+Taken on 2027-01-02 from a local production build (`npm run build`, `npm run start`).
+The inputs are made-up sample data.
+
+**JSON Converter**: a sample service config converted from JSON to YAML.
+
+![JSON Converter with a sample service config on the left and the YAML result on the right](docs/screenshots/json-to-yaml.png)
+
+**Diff Checker**: two versions of a sample config, 3 lines added, 2 removed, 2 unchanged.
+
+![Diff Checker comparing two versions of a sample config, with the changed words highlighted](docs/screenshots/diff-checker.png)
+
+**Home page**: a quick JSON converter, search, and the 17 tools grouped by job.
+
+![Home page with a quick JSON converter, a search box and the 17 tools in five groups](docs/screenshots/home.png)
+
+## What runs where
+
+| Scope | Tools | What happens to your input |
+|---|---|---|
+| Browser only | Base64, Color Palettes, Color Picker, Cron Helper, Date Calculator, Diff Checker, Hash Generator, JSON Converter, Markdown Editor, Code Minifier, Number Base Converter, Regex Tester, URL Encoder, Engineering Calculator, Snippets | Handled in the page. The tool does not send or save it. |
+| Browser only, saved | Clipboard Manager | Saved in this browser's `localStorage`. The tool does not send it. |
+| Network exception | Latency Test | The browser sends a request straight to the URL you enter (`/` means this site), one per run, with a 10 s timeout. For other sites the browser hides the HTTP status, so a 404 or 500 still counts as a reply. |
+
+Two things outside the tools do use a server:
+
+- `POST /api/snippets/mcp` answers from the sample snippets in this repository. The `/snippets` page does not call it.
+- When `NEXT_PUBLIC_SENTRY_DSN` is set, errors are reported to Sentry. User and request fields are removed, but the
+  text of an error message is not searched for personal data.
 
 ## Tools
 
